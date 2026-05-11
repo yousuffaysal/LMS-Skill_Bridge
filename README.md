@@ -200,3 +200,4 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ---
 
 <p align="center">Made with ❤️ for the SkillBridge platform</p>
+# LMS-Skill_Bridge

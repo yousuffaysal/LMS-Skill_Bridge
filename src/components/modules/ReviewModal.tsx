@@ -74,7 +74,9 @@ export function ReviewModal({ booking, children }: ReviewModalProps) {
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger render={children as React.ReactElement} />
+            <DialogTrigger>
+                {children}
+            </DialogTrigger>
 
             <DialogContent className="sm:max-w-[420px] p-0 overflow-hidden rounded-2xl border-border shadow-2xl">
                 {/* Gradient top stripe */}

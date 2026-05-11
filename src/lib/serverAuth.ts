@@ -8,7 +8,7 @@ export async function getServerSession() {
     const cookieHeader = cookieStore.getAll().map(c => `${c.name}=${c.value}`).join('; ');
 
     try {
-        const apiUrl = `${process.env.BACKEND_URL || "https://skillbridge-server-nu.vercel.app"}/api`;
+        const apiUrl = `${process.env.BACKEND_URL || "http://localhost:4000"}/api`;
         const baseUrl = apiUrl.endsWith('/api') ? apiUrl + '/auth' : apiUrl.replace('/api/v1', '/api/auth');
 
         const response = await fetch(`${baseUrl}/get-session`, {

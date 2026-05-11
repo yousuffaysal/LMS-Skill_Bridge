@@ -3,9 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "@/hooks/useSession";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { DollarSign, Users, CalendarCheck, Clock, Loader2 } from "lucide-react";
+import { DollarSign, Users, CalendarCheck, Clock, Loader2, TrendingUp } from "lucide-react";
 import { bookingService } from "@/services/booking.service";
 import { Booking } from "@/types";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 function formatDate(dateStr: string | Date) {
     const d = new Date(dateStr);
@@ -20,16 +21,16 @@ function formatDate(dateStr: string | Date) {
 
 function StatusBadge({ status }: { status: string }) {
     const colors: Record<string, string> = {
-        CONFIRMED: "text-emerald-500",
-        PENDING: "text-amber-500",
-        COMPLETED: "text-blue-500",
-        CANCELLED: "text-red-500",
-        REJECTED: "text-red-400",
+        CONFIRMED: "text-emerald-500 bg-emerald-500/10",
+        PENDING: "text-amber-500 bg-amber-500/10",
+        COMPLETED: "text-blue-500 bg-blue-500/10",
+        CANCELLED: "text-red-500 bg-red-500/10",
+        REJECTED: "text-red-400 bg-red-400/10",
     };
     return (
-        <p className={`text-sm font-medium ${colors[status] ?? "text-muted-foreground"}`}>
+        <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${colors[status] ?? "text-muted-foreground bg-muted"}`}>
             {status.charAt(0) + status.slice(1).toLowerCase()}
-        </p>
+        </span>
     );
 }
 
@@ -90,6 +91,13 @@ export default function TutorDashboardPage() {
         "from-amber-500 to-orange-400",
     ];
 
+    // Mock data for earnings chart
+    const earningsData = [
+        { name: "Jan", earnings: 150 }, { name: "Feb", earnings: 230 },
+        { name: "Mar", earnings: 180 }, { name: "Apr", earnings: 320 },
+        { name: "May", earnings: Math.max(totalEarnings, 400) }
+    ];
+
     return (
         <div className="space-y-6">
             <div>
@@ -125,27 +133,52 @@ export default function TutorDashboardPage() {
             </div>
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-                {/* Upcoming Sessions */}
+                {/* Earnings Chart */}
                 <Card className="col-span-4 border-border/50">
+                    <CardHeader>
+                        <CardTitle className="text-base font-semibold">Earnings Overview</CardTitle>
+                        <CardDescription className="text-xs">Your monthly income from completed sessions</CardDescription>
+                    </CardHeader>
+                    <CardContent className="h-[250px] pl-0">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={earningsData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#333" opacity={0.2} />
+                                <XAxis dataKey="name" axisLine={false} tickLine={false} tickMargin={10} fontSize={12} />
+                                <YAxis axisLine={false} tickLine={false} tickMargin={10} fontSize={12} tickFormatter={(val) => `$${val}`} />
+                                <Tooltip cursor={{ fill: 'transparent' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} formatter={(val) => [`$${val}`, "Earnings"]} />
+                                <Bar dataKey="earnings" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </CardContent>
+                </Card>
+
+                {/* Upcoming Sessions */}
+                <Card className="col-span-3 border-border/50 flex flex-col">
                     <CardHeader>
                         <CardTitle className="text-base font-semibold">Upcoming Sessions</CardTitle>
                         <CardDescription className="text-xs">Pending and confirmed sessions.</CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="flex-1">
                         {loading ? (
                             <div className="flex items-center justify-center py-8">
                                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                             </div>
                         ) : upcomingSessions.length === 0 ? (
-                            <p className="text-sm text-muted-foreground py-4 text-center">
-                                No upcoming sessions. Share your profile to get booked!
-                            </p>
+                            <div className="flex flex-col items-center justify-center h-full text-center space-y-3 py-8">
+                                <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
+                                    <CalendarCheck className="h-6 w-6 text-muted-foreground" />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-medium">No upcoming sessions</p>
+                                    <p className="text-xs text-muted-foreground mt-1">Share your profile to get booked!</p>
+                                </div>
+                            </div>
                         ) : (
                             <div className="space-y-4">
                                 {upcomingSessions.map((booking) => (
-                                    <div key={booking.id} className="flex items-center justify-between py-2 border-b border-border/30 last:border-0">
+                                    <div key={booking.id} className="flex items-center justify-between py-2 border-b border-border/30 last:border-0 hover:bg-muted/30 px-2 -mx-2 rounded-lg transition-colors">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 rounded-full gradient-btn flex items-center justify-center text-white text-xs font-bold shrink-0">
+                                            <div className="w-8 h-8 rounded-full gradient-btn flex items-center justify-center text-white text-xs font-bold shrink-0 shadow-md">
                                                 {((booking.student as any)?.name ?? "S")[0]}
                                             </div>
                                             <div>
@@ -154,36 +187,13 @@ export default function TutorDashboardPage() {
                                             </div>
                                         </div>
                                         <div className="text-right">
-                                            <p className="text-sm font-medium">{formatDate(booking.date)}, {booking.startTime}</p>
+                                            <p className="text-sm font-medium mb-1">{formatDate(booking.date)}, {booking.startTime}</p>
                                             <StatusBadge status={booking.status} />
                                         </div>
                                     </div>
                                 ))}
                             </div>
                         )}
-                    </CardContent>
-                </Card>
-
-                {/* Profile Details */}
-                <Card className="col-span-3 border-border/50">
-                    <div className="h-1 w-full gradient-btn rounded-t-lg" />
-                    <CardHeader>
-                        <CardTitle className="text-base font-semibold">Profile Details</CardTitle>
-                        <CardDescription className="text-xs">{user?.email}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="space-y-3">
-                            {[
-                                { label: "Name", value: user?.name },
-                                { label: "Role", value: user?.role },
-                                { label: "Total Bookings", value: loading ? "—" : String(bookings.length) },
-                            ].map(({ label, value }) => (
-                                <div key={label} className="flex justify-between items-center text-sm py-1.5 border-b border-border/30 last:border-0">
-                                    <span className="text-muted-foreground">{label}</span>
-                                    <span className="font-semibold text-xs bg-muted px-2 py-0.5 rounded-full">{value}</span>
-                                </div>
-                            ))}
-                        </div>
                     </CardContent>
                 </Card>
             </div>

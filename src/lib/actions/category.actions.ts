@@ -6,25 +6,36 @@ import { Category } from "@/types";
 // Use BACKEND_URL for server-side API calls to avoid relative URL parsing errors
 const API_URL = process.env.BACKEND_URL 
     ? `${process.env.BACKEND_URL}/api` 
-    : "https://skillbridge-server-nu.vercel.app/api";
+    : "http://localhost:4000/api";
 
 export async function getCategories(): Promise<Category[]> {
     try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+
         const response = await fetch(`${API_URL}/categories`, {
             next: {
                 revalidate: 3600, // Revalidate every hour
                 tags: ["categories-v2"],
             },
-        });
+            signal: controller.signal,
+        }).finally(() => clearTimeout(timeoutId));
 
         if (!response.ok) {
-            throw new Error(`Failed to fetch categories: ${response.statusText}`);
+            console.warn(`[BUILD] Categories fetch failed: ${response.statusText}`);
+            return [];
+        }
+
+        const contentType = response.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+            console.warn(`[BUILD] Categories endpoint returned non-JSON response: ${contentType}`);
+            return [];
         }
 
         const data = await response.json();
-        return data.data || data; // Handle depending on api response shape
-    } catch (error) {
-        console.error("[CATEGORY_ACTION] getCategories error:", error);
+        return data.data || data;
+    } catch (error: any) {
+        console.warn("[BUILD] getCategories error:", error.message);
         return [];
     }
 }

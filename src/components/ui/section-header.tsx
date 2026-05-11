@@ -1,3 +1,5 @@
+"use client";
+
 import { motion } from "framer-motion";
 import { fadeUp } from "@/lib/animations";
 import { cn } from "@/lib/utils";
@@ -15,7 +17,7 @@ export function SectionHeader({ label, title, subtitle, centered = true, classNa
         <div className={cn("mb-12", centered && "text-center mx-auto", className)}>
             {label && (
                 <motion.div variants={fadeUp} custom={0}>
-                    <span className="inline-block px-4 py-1.5 rounded-full glass-card border-primary/20 text-primary font-mono text-sm uppercase tracking-wider mb-4 font-bold shadow-[0_0_15px_rgba(45,212,191,0.2)]">
+                    <span className="inline-block px-4 py-1.5 rounded-full glass-card border-primary/20 text-primary font-mono text-sm uppercase tracking-wider mb-4 font-bold shadow-[0_0_15px_var(--primary-glow)]">
                         {label}
                     </span>
                 </motion.div>

@@ -1,19 +1,54 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
+import { adminService } from "@/services/admin.service";
 import { useSession } from "@/hooks/useSession";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, BookOpen, GraduationCap, TrendingUp, Search } from "lucide-react";
+import { Users, BookOpen, GraduationCap, TrendingUp, Search, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
+import { format } from "date-fns";
 
 export default function AdminDashboardPage() {
     const { user } = useSession();
 
+    const { data: statsData, isLoading: isStatsLoading } = useQuery({
+        queryKey: ["adminStats"],
+        queryFn: adminService.getStats,
+    });
+
+    const { data: usersData, isLoading: isUsersLoading } = useQuery({
+        queryKey: ["adminRecentUsers"],
+        queryFn: adminService.getUsers,
+    });
+
+    const stats = statsData?.data || {};
+    const recentUsers = Array.isArray(usersData?.data) ? usersData.data.slice(0, 5) : [];
+
     const adminStats = [
-        { title: "Total Users", value: "1,429", sub: "+20% from last month", icon: Users, color: "from-teal-500 to-cyan-400" },
-        { title: "Active Tutors", value: "145", sub: "+12 since yesterday", icon: GraduationCap, color: "from-violet-500 to-purple-400" },
-        { title: "Total Bookings", value: "3,254", sub: "120 pending", icon: BookOpen, color: "from-green-500 to-emerald-400" },
-        { title: "Platform Revenue", value: "$12,450", sub: "This month (estimated)", icon: TrendingUp, color: "from-amber-500 to-orange-400" },
+        { title: "Total Users", value: stats.totalUsers || 0, sub: "Registered across platform", icon: Users, color: "from-teal-500 to-cyan-400" },
+        { title: "Active Tutors", value: stats.totalTutors || 0, sub: "Approved tutors", icon: GraduationCap, color: "from-violet-500 to-purple-400" },
+        { title: "Total Bookings", value: stats.totalBookings || 0, sub: "All time sessions", icon: BookOpen, color: "from-green-500 to-emerald-400" },
+        { title: "Platform Revenue", value: `$${(stats.revenue || 0).toLocaleString()}`, sub: "Completed sessions", icon: TrendingUp, color: "from-amber-500 to-orange-400" },
     ];
+
+    // Mock data for charts
+    const barData = [
+        { name: "Jan", bookings: 65 }, { name: "Feb", bookings: 85 },
+        { name: "Mar", bookings: 120 }, { name: "Apr", bookings: 150 },
+        { name: "May", bookings: Math.max(stats.totalBookings || 200, 200) }
+    ];
+
+    const pieData = [
+        { name: "Students", value: stats.totalStudents || 60 },
+        { name: "Tutors", value: stats.totalTutors || 20 },
+        { name: "Admins", value: Math.max((stats.totalUsers || 0) - (stats.totalStudents || 0) - (stats.totalTutors || 0), 1) }
+    ];
+    const pieColors = ["#14b8a6", "#8b5cf6", "#f59e0b"];
+
+    if (isStatsLoading || isUsersLoading) {
+        return <div className="flex justify-center items-center py-32"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+    }
 
     return (
         <div className="space-y-6">
@@ -22,7 +57,7 @@ export default function AdminDashboardPage() {
                 <p className="text-muted-foreground text-sm mt-1">Platform statistics and management dashboard.</p>
             </div>
 
-            {/* Premium Stat Cards */}
+            {/* Stat Cards */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 {adminStats.map((stat) => (
                     <Card key={stat.title} className="overflow-hidden border-border/50 hover:shadow-md transition-shadow">
@@ -41,77 +76,91 @@ export default function AdminDashboardPage() {
                 ))}
             </div>
 
-            {/* Main Content */}
+            {/* Charts Section */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-                <Card className="col-span-4 lg:col-span-5 border-border/50">
+                <Card className="col-span-4 border-border/50">
                     <CardHeader>
-                        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                            <div>
-                                <CardTitle className="text-base font-semibold">Recent Users</CardTitle>
-                                <CardDescription className="text-xs">Latest signups across the platform.</CardDescription>
-                            </div>
-                            <div className="relative w-full md:w-64">
-                                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                                <Input type="search" placeholder="Search users..." className="pl-8 rounded-full h-9 text-sm" />
-                            </div>
-                        </div>
+                        <CardTitle className="text-base font-semibold">Bookings Trend</CardTitle>
+                        <CardDescription className="text-xs">Number of sessions booked per month</CardDescription>
                     </CardHeader>
-                    <CardContent>
-                        <div className="space-y-1">
-                            {[
-                                { name: "Alice Smith", email: "alice@example.com", role: "STUDENT", status: "Active" },
-                                { name: "Bob Johnson", email: "bob@example.com", role: "TUTOR", status: "Active" },
-                                { name: "Charlie Brown", email: "charlie@example.com", role: "STUDENT", status: "Banned" },
-                            ].map((u, i) => (
-                                <div key={i} className="flex items-center justify-between py-3 border-b border-border/30 last:border-0">
-                                    <div className="flex items-center gap-3">
-                                        <div className="h-9 w-9 rounded-full gradient-btn flex items-center justify-center text-white text-xs font-bold shrink-0">
-                                            {u.name.substring(0, 2).toUpperCase()}
-                                        </div>
-                                        <div>
-                                            <p className="text-sm font-semibold">{u.name}</p>
-                                            <p className="text-xs text-muted-foreground">{u.email}</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-xs">
-                                        <span className={`px-2.5 py-1 rounded-full font-semibold ${u.role === "TUTOR" ? "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400" : "bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400"}`}>
-                                            {u.role}
-                                        </span>
-                                        <span className={`hidden sm:inline-block px-2.5 py-1 rounded-full font-semibold ${u.status === "Banned" ? "bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400" : "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"}`}>
-                                            {u.status}
-                                        </span>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
+                    <CardContent className="pl-0 h-[250px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={barData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#333" opacity={0.2} />
+                                <XAxis dataKey="name" axisLine={false} tickLine={false} fontSize={12} tickMargin={8} />
+                                <YAxis axisLine={false} tickLine={false} fontSize={12} />
+                                <Tooltip cursor={{ fill: 'transparent' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                                <Bar dataKey="bookings" fill="#14b8a6" radius={[4, 4, 0, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
                     </CardContent>
                 </Card>
 
-                <Card className="col-span-3 lg:col-span-2 border-border/50 overflow-hidden">
-                    <div className="h-1 w-full gradient-btn" />
+                <Card className="col-span-3 border-border/50">
                     <CardHeader>
-                        <CardTitle className="text-base font-semibold">System Info</CardTitle>
+                        <CardTitle className="text-base font-semibold">User Roles</CardTitle>
+                        <CardDescription className="text-xs">Distribution of users on the platform</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-3">
-                        {[
-                            { label: "Signed in as", value: user?.email },
-                            { label: "Admin Name", value: user?.name },
-                        ].map(({ label, value }) => (
-                            <div key={label} className="flex flex-col gap-0.5 py-2 border-b border-border/30 last:border-0">
-                                <span className="text-xs text-muted-foreground">{label}</span>
-                                <span className="text-sm font-semibold truncate">{value}</span>
-                            </div>
-                        ))}
-                        <div className="pt-2">
-                            <div className="flex items-center gap-2">
-                                <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                                <p className="text-xs text-muted-foreground">All Systems Operational</p>
-                            </div>
-                            <p className="text-xs text-muted-foreground mt-1">SkillBridge V1.0.0</p>
+                    <CardContent className="h-[250px] flex items-center justify-center relative">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                                <Pie data={pieData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value" stroke="none">
+                                    {pieData.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={pieColors[index % pieColors.length]} />
+                                    ))}
+                                </Pie>
+                                <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                            </PieChart>
+                        </ResponsiveContainer>
+                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
+                            <span className="text-2xl font-bold text-foreground">{stats.totalUsers || 0}</span>
+                            <span className="block text-[10px] text-muted-foreground">Total</span>
                         </div>
                     </CardContent>
                 </Card>
             </div>
+
+            {/* Recent Users Table */}
+            <Card className="border-border/50">
+                <CardHeader>
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <CardTitle className="text-base font-semibold">Recent Registrations</CardTitle>
+                            <CardDescription className="text-xs">Latest users to join the platform.</CardDescription>
+                        </div>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-1">
+                        {recentUsers.length === 0 ? (
+                            <div className="py-8 text-center text-sm text-muted-foreground">No recent users found.</div>
+                        ) : recentUsers.map((u: any) => (
+                            <div key={u.id} className="flex items-center justify-between py-3 border-b border-border/30 last:border-0 hover:bg-muted/30 px-2 rounded-lg transition-colors">
+                                <div className="flex items-center gap-3">
+                                    <div className="h-9 w-9 rounded-full gradient-btn flex items-center justify-center text-white text-xs font-bold shrink-0">
+                                        {u.name?.substring(0, 2).toUpperCase() || "U"}
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-semibold">{u.name}</p>
+                                        <p className="text-xs text-muted-foreground">{u.email}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-2 text-xs">
+                                    <span className="text-muted-foreground hidden md:inline-block mr-2">
+                                        {format(new Date(u.createdAt), "MMM d, yyyy")}
+                                    </span>
+                                    <span className={`px-2.5 py-1 rounded-full font-semibold ${u.role === "TUTOR" ? "bg-purple-500/20 text-purple-600 dark:text-purple-400" : u.role === "ADMIN" ? "bg-amber-500/20 text-amber-600 dark:text-amber-400" : "bg-teal-500/20 text-teal-600 dark:text-teal-400"}`}>
+                                        {u.role}
+                                    </span>
+                                    <span className={`hidden sm:inline-block px-2.5 py-1 rounded-full font-semibold ${u.status === "BANNED" ? "bg-red-500/20 text-red-600 dark:text-red-400" : "bg-green-500/20 text-green-600 dark:text-green-400"}`}>
+                                        {u.status === "BANNED" ? "Banned" : "Active"}
+                                    </span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
         </div>
     );
 }

@@ -13,9 +13,11 @@ export function MobileSidebar() {
 
     return (
         <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger render={<Button variant="ghost" size="icon" className="md:hidden rounded-full" />}>
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle sidebar</span>
+            <SheetTrigger>
+                <div className="inline-flex items-center justify-center h-10 w-10 hover:bg-accent hover:text-accent-foreground md:hidden rounded-full cursor-pointer">
+                    <Menu className="h-5 w-5" />
+                    <span className="sr-only">Toggle sidebar</span>
+                </div>
             </SheetTrigger>
             <SheetContent side="left" className="p-0 w-64">
                 <Sidebar />

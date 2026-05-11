@@ -10,7 +10,7 @@ const baseURL = rawUrl.startsWith("http")
     ? rawUrl
     : typeof window !== "undefined"
         ? `${window.location.origin}${rawUrl}`
-        : `${process.env.BACKEND_URL || "https://skillbridge-server-nu.vercel.app"}${rawUrl}`;
+        : `${process.env.BACKEND_URL || "http://localhost:4000"}${rawUrl}`;
 
 export const authClient = createAuthClient({
     baseURL,

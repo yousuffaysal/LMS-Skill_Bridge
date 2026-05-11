@@ -35,7 +35,7 @@ export default function PaymentHistoryPage() {
       if (!session?.user?.id) return;
 
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/payment/history?userId=${session.user.id}`);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/payment/history?userId=${session.user.id}`);
         const data = await res.json();
         
         if (data.success) {

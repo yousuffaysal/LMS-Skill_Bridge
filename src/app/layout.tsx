@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Orbitron, DM_Sans, JetBrains_Mono } from "next/font/google";
+import { Outfit, DM_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/providers/Providers";
 
-const orbitron = Orbitron({ 
+const outfit = Outfit({ 
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
@@ -33,7 +33,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${dmSans.variable} ${orbitron.variable} ${jetbrainsMono.variable} font-body antialiased`} suppressHydrationWarning>
+      <body className={`${dmSans.variable} ${outfit.variable} ${jetbrainsMono.variable} font-body antialiased`} suppressHydrationWarning>
         <Providers>
           {children}
         </Providers>
@@ -41,3 +41,4 @@ export default function RootLayout({
     </html>
   );
 }
+

@@ -7,11 +7,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, ShieldAlert, ShieldCheck, MoreHorizontal, UserCog, Trash2 } from "lucide-react";
+import { Loader2, ShieldAlert, ShieldCheck, MoreHorizontal, UserCog, Trash2, Search, Filter } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { User } from "@/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useState, useMemo } from "react";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -20,16 +23,42 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { TutorModal } from "../tutors/TutorModal";
 
 export default function AdminUsersPage() {
     const queryClient = useQueryClient();
+    const [searchTerm, setSearchTerm] = useState("");
+    const [roleFilter, setRoleFilter] = useState("ALL");
+    const [statusFilter, setStatusFilter] = useState("ALL");
+    const [page, setPage] = useState(1);
+    const [isPromoteModalOpen, setIsPromoteModalOpen] = useState(false);
+    const [selectedUserForPromotion, setSelectedUserForPromotion] = useState<any>(null);
+    const limit = 10;
 
     const { data: response, isLoading } = useQuery({
         queryKey: ["adminUsers"],
         queryFn: adminService.getUsers,
     });
 
-    const users: User[] = response?.data || (Array.isArray(response) ? response : []);
+    const allUsers: User[] = response?.data || (Array.isArray(response) ? response : []);
+
+    const filteredUsers = useMemo(() => {
+        return allUsers.filter(u => {
+            const matchesSearch = u.name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                                  u.email.toLowerCase().includes(searchTerm.toLowerCase());
+            const matchesRole = roleFilter === "ALL" || u.role === roleFilter;
+            const matchesStatus = statusFilter === "ALL" || 
+                                  (statusFilter === "ACTIVE" ? u.status !== "BANNED" : u.status === "BANNED");
+            
+            return matchesSearch && matchesRole && matchesStatus;
+        });
+    }, [allUsers, searchTerm, roleFilter, statusFilter]);
+
+    const totalPages = Math.ceil(filteredUsers.length / limit);
+    const paginatedUsers = filteredUsers.slice((page - 1) * limit, page * limit);
+
+    // Reset to page 1 when filters change
+    useMemo(() => setPage(1), [searchTerm, roleFilter, statusFilter]);
 
     const toggleBanStatus = useMutation({
         mutationFn: ({ id, isBanned }: { id: string, isBanned: boolean }) =>
@@ -66,7 +95,7 @@ export default function AdminUsersPage() {
         }
     });
 
-    if (isLoading) {
+    if (isLoading && !allUsers.length) {
         return <div className="flex justify-center py-20"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>;
     }
 
@@ -77,15 +106,52 @@ export default function AdminUsersPage() {
                 description="View all platform users, manage permissions, and enforce community guidelines."
             />
 
-            <Card>
+            <Card className="border-border/50">
                 <CardHeader>
-                    <CardTitle>All Users ({users.length})</CardTitle>
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <CardTitle>All Users ({filteredUsers.length})</CardTitle>
+                        
+                        <div className="flex flex-wrap md:flex-nowrap items-center gap-3 w-full md:w-auto">
+                            <div className="relative w-full md:w-48">
+                                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                <Input 
+                                    placeholder="Search users..." 
+                                    className="pl-8 h-9" 
+                                    value={searchTerm}
+                                    onChange={e => setSearchTerm(e.target.value)}
+                                />
+                            </div>
+                            
+                            <Select value={roleFilter} onValueChange={(val) => setRoleFilter(val || "ALL")}>
+                                <SelectTrigger className="w-[110px] h-9">
+                                    <SelectValue placeholder="Role" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="ALL">All Roles</SelectItem>
+                                    <SelectItem value="STUDENT">Student</SelectItem>
+                                    <SelectItem value="TUTOR">Tutor</SelectItem>
+                                    <SelectItem value="ADMIN">Admin</SelectItem>
+                                </SelectContent>
+                            </Select>
+
+                            <Select value={statusFilter} onValueChange={(val) => setStatusFilter(val || "ALL")}>
+                                <SelectTrigger className="w-[120px] h-9">
+                                    <SelectValue placeholder="Status" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="ALL">All Status</SelectItem>
+                                    <SelectItem value="ACTIVE">Active</SelectItem>
+                                    <SelectItem value="BANNED">Banned</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
                 </CardHeader>
                 <CardContent>
-                    <div className="rounded-md border">
+                    <div className="rounded-md border border-border/50">
                         <Table>
                             <TableHeader>
-                                <TableRow>
+                                <TableRow className="hover:bg-transparent">
                                     <TableHead>User</TableHead>
                                     <TableHead>Role</TableHead>
                                     <TableHead>Joined</TableHead>
@@ -94,15 +160,15 @@ export default function AdminUsersPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {users.length === 0 ? (
+                                {paginatedUsers.length === 0 ? (
                                     <TableRow>
                                         <TableCell colSpan={5} className="text-center h-24 text-muted-foreground">
-                                            No users found.
+                                            No users match your filters.
                                         </TableCell>
                                     </TableRow>
                                 ) : (
-                                    users.map((u) => (
-                                        <TableRow key={u.id}>
+                                    paginatedUsers.map((u) => (
+                                        <TableRow key={u.id} className="hover:bg-muted/30">
                                             <TableCell>
                                                 <div className="flex items-center gap-3">
                                                     <Avatar className="h-9 w-9">
@@ -119,8 +185,9 @@ export default function AdminUsersPage() {
                                                 <Badge
                                                     variant="outline"
                                                     className={
-                                                        u.role === "ADMIN" ? "bg-primary/10 text-primary border-primary/20" :
-                                                            u.role === "TUTOR" ? "bg-blue-500/10 text-blue-500 border-blue-500/20" : ""
+                                                        u.role === "ADMIN" ? "bg-amber-500/10 text-amber-600 border-amber-500/20" :
+                                                        u.role === "TUTOR" ? "bg-purple-500/10 text-purple-600 border-purple-500/20" : 
+                                                        "bg-teal-500/10 text-teal-600 border-teal-500/20"
                                                     }
                                                 >
                                                     {u.role}
@@ -131,9 +198,13 @@ export default function AdminUsersPage() {
                                             </TableCell>
                                             <TableCell>
                                                 {u.status === "BANNED" ? (
-                                                    <Badge variant="destructive" className="bg-destructive/10 text-destructive hover:bg-destructive/20 border-transparent">Banned</Badge>
+                                                    <Badge variant="destructive" className="bg-red-500/10 text-red-600 hover:bg-red-500/20 border-transparent gap-1">
+                                                        <ShieldAlert className="w-3 h-3" /> Banned
+                                                    </Badge>
                                                 ) : (
-                                                    <Badge variant="outline" className="bg-green-500/10 text-green-600 hover:bg-green-500/20 border-transparent border-green-500/20 dark:text-green-400">Active</Badge>
+                                                    <Badge variant="outline" className="bg-green-500/10 text-green-600 hover:bg-green-500/20 border-transparent gap-1">
+                                                        <ShieldCheck className="w-3 h-3" /> Active
+                                                    </Badge>
                                                 )}
                                             </TableCell>
                                             <TableCell className="text-right">
@@ -142,7 +213,7 @@ export default function AdminUsersPage() {
                                                         <span className="sr-only">Open menu</span>
                                                         <MoreHorizontal className="h-4 w-4" />
                                                     </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end">
+                                                    <DropdownMenuContent align="end" className="glass-card">
                                                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                                         <DropdownMenuSeparator />
                                                         
@@ -150,6 +221,7 @@ export default function AdminUsersPage() {
                                                             <DropdownMenuItem 
                                                                 onClick={() => toggleBanStatus.mutate({ id: u.id, isBanned: u.status !== "BANNED" })}
                                                                 disabled={toggleBanStatus.isPending}
+                                                                className="cursor-pointer"
                                                             >
                                                                 {u.status === "BANNED" ? (
                                                                     <><ShieldCheck className="mr-2 h-4 w-4 text-green-500" /> Unban User</>
@@ -162,13 +234,18 @@ export default function AdminUsersPage() {
                                                         <DropdownMenuItem
                                                             onClick={() => updateRoleMutation.mutate({ id: u.id, role: "ADMIN" })}
                                                             disabled={updateRoleMutation.isPending || u.role === "ADMIN"}
+                                                            className="cursor-pointer"
                                                         >
                                                             <UserCog className="mr-2 h-4 w-4" /> Make Admin
                                                         </DropdownMenuItem>
                                                         
                                                         <DropdownMenuItem
-                                                            onClick={() => updateRoleMutation.mutate({ id: u.id, role: "TUTOR" })}
+                                                            onClick={() => {
+                                                                setSelectedUserForPromotion(u);
+                                                                setIsPromoteModalOpen(true);
+                                                            }}
                                                             disabled={updateRoleMutation.isPending || u.role === "TUTOR"}
+                                                            className="cursor-pointer"
                                                         >
                                                             <UserCog className="mr-2 h-4 w-4" /> Make Tutor
                                                         </DropdownMenuItem>
@@ -176,6 +253,7 @@ export default function AdminUsersPage() {
                                                         <DropdownMenuItem
                                                             onClick={() => updateRoleMutation.mutate({ id: u.id, role: "STUDENT" })}
                                                             disabled={updateRoleMutation.isPending || u.role === "STUDENT"}
+                                                            className="cursor-pointer"
                                                         >
                                                             <UserCog className="mr-2 h-4 w-4" /> Make Student
                                                         </DropdownMenuItem>
@@ -183,7 +261,7 @@ export default function AdminUsersPage() {
                                                         <DropdownMenuSeparator />
                                                         
                                                         <DropdownMenuItem 
-                                                            className="text-destructive focus:text-destructive"
+                                                            className="text-destructive focus:text-destructive cursor-pointer"
                                                             onClick={() => deleteUserMutation.mutate(u.id)}
                                                             disabled={deleteUserMutation.isPending || u.role === "ADMIN"}
                                                         >
@@ -198,8 +276,42 @@ export default function AdminUsersPage() {
                             </TableBody>
                         </Table>
                     </div>
+
+                    {/* Pagination */}
+                    {totalPages > 1 && (
+                        <div className="flex items-center justify-between mt-4">
+                            <span className="text-xs text-muted-foreground">
+                                Showing {(page - 1) * limit + 1} to {Math.min(page * limit, filteredUsers.length)} of {filteredUsers.length} entries
+                            </span>
+                            <div className="flex gap-2">
+                                <Button
+                                    variant="outline" size="sm"
+                                    disabled={page === 1}
+                                    onClick={() => setPage(p => p - 1)}
+                                >
+                                    Previous
+                                </Button>
+                                <Button
+                                    variant="outline" size="sm"
+                                    disabled={page === totalPages}
+                                    onClick={() => setPage(p => p + 1)}
+                                >
+                                    Next
+                                </Button>
+                            </div>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
+
+            <TutorModal 
+                isOpen={isPromoteModalOpen} 
+                onClose={() => {
+                    setIsPromoteModalOpen(false);
+                    setSelectedUserForPromotion(null);
+                }} 
+                promoteUser={selectedUserForPromotion} 
+            />
         </div>
     );
 }

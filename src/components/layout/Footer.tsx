@@ -1,28 +1,28 @@
 import Link from "next/link";
-import { Zap, Github, Twitter, Linkedin } from "lucide-react";
+import { Leaf, Github, Twitter, Linkedin } from "lucide-react";
 import { ROUTES } from "@/constants/routes";
 
 export function Footer() {
     return (
-        <footer className="bg-background relative overflow-hidden border-t border-border/50">
+        <footer className="bg-[#001e2b] text-white relative overflow-hidden border-t border-emerald-950/40">
             {/* Background glows */}
             <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/5 blur-[150px] pointer-events-none" />
-            <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-accent/5 blur-[150px] pointer-events-none" />
+            <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-[#00a35c]/5 blur-[150px] pointer-events-none" />
             
             <div className="container mx-auto px-4 py-16 md:py-20 relative z-10">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-12 lg:gap-8">
                     {/* Brand */}
                     <div className="space-y-6 md:col-span-1">
                         <Link href={ROUTES.HOME} className="flex items-center space-x-3 group">
-                            <div className="relative flex items-center justify-center w-10 h-10 rounded-xl gradient-btn shadow-[0_0_15px_rgba(45,212,191,0.3)]">
-                                <Zap className="h-5 w-5 text-white group-hover:animate-pulse" />
-                                <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-white rounded-full animate-[neon-ping_2s_infinite]" />
+                            <div className="relative flex items-center justify-center w-10 h-10 rounded-full bg-emerald-950/60 shadow-sm border border-emerald-500/30 group-hover:scale-105 transition-transform duration-300">
+                                <Leaf className="h-5 w-5 text-[#00ed64] fill-[#00ed64]/10 group-hover:animate-pulse" />
+                                <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#00ed64] rounded-full" />
                             </div>
-                            <span className="font-display font-bold text-2xl tracking-tight">
-                                Skill<span className="gradient-text">Bridge</span>
+                            <span className="font-display font-bold text-2xl tracking-tight text-white">
+                                Skill<span className="text-[#00ed64]">Bridge</span>
                             </span>
                         </Link>
-                        <p className="text-muted-foreground text-sm leading-relaxed max-w-xs">
+                        <p className="text-slate-400 text-sm leading-relaxed max-w-xs">
                             Connect with world-class tutors and learn anything, anytime, anywhere. Your journey to mastery starts here.
                         </p>
                         {/* Social icons */}
@@ -35,7 +35,7 @@ export function Footer() {
                                 <a
                                     key={label}
                                     href={href}
-                                    className="w-10 h-10 rounded-full glass-card flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/50 hover:shadow-[0_0_15px_rgba(45,212,191,0.2)] transition-all duration-300"
+                                    className="w-10 h-10 rounded-full border border-emerald-950/80 bg-emerald-950/20 hover:bg-emerald-900/40 flex items-center justify-center text-slate-400 hover:text-[#00ed64] hover:border-[#00ed64]/50 hover:shadow-[0_0_15px_rgba(0,237,100,0.2)] transition-all duration-300"
                                     aria-label={label}
                                 >
                                     <Icon className="h-4 w-4" />
@@ -46,17 +46,17 @@ export function Footer() {
 
                     {/* Platform */}
                     <div>
-                        <h3 className="text-xs font-display font-bold text-foreground uppercase tracking-widest mb-6">Platform</h3>
+                        <h3 className="text-xs font-display font-bold text-[#00ed64] uppercase tracking-widest mb-6">Platform</h3>
                         <ul className="space-y-4">
                             {[
                                 { href: ROUTES.TUTORS, label: "Find Tutors" },
                                 { href: ROUTES.REGISTER, label: "Become a Tutor" },
-                                { href: "#", label: "How It Works" },
-                                { href: "#", label: "Pricing" },
+                                { href: "/#how-it-works", label: "How It Works" },
+                                { href: "/#pricing", label: "Pricing" },
                             ].map((l) => (
                                 <li key={l.label}>
-                                    <Link href={l.href} className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                                        <span className="w-1 h-1 rounded-full bg-primary/50 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    <Link href={l.href} className="text-sm text-slate-300 hover:text-[#00ed64] transition-colors flex items-center gap-2 group">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[#00ed64] opacity-0 group-hover:opacity-100 transition-opacity" />
                                         {l.label}
                                     </Link>
                                 </li>
@@ -66,13 +66,18 @@ export function Footer() {
 
                     {/* Support */}
                     <div>
-                        <h3 className="text-xs font-display font-bold text-foreground uppercase tracking-widest mb-6">Support</h3>
+                        <h3 className="text-xs font-display font-bold text-[#00ed64] uppercase tracking-widest mb-6">Support</h3>
                         <ul className="space-y-4">
-                            {["Help Center", "Terms of Service", "Privacy Policy", "Contact Us"].map((l) => (
-                                <li key={l}>
-                                    <Link href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
-                                        <span className="w-1 h-1 rounded-full bg-primary/50 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                        {l}
+                            {[
+                                { href: ROUTES.ABOUT, label: "About Us" },
+                                { href: ROUTES.BLOG, label: "Blog" },
+                                { href: ROUTES.PRIVACY, label: "Privacy Policy" },
+                                { href: ROUTES.CONTACT, label: "Contact Us" },
+                            ].map((l) => (
+                                <li key={l.label}>
+                                    <Link href={l.href} className="text-sm text-slate-300 hover:text-[#00ed64] transition-colors flex items-center gap-2 group">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[#00ed64] opacity-0 group-hover:opacity-100 transition-opacity" />
+                                        {l.label}
                                     </Link>
                                 </li>
                             ))}
@@ -81,11 +86,11 @@ export function Footer() {
 
                     {/* Newsletter teaser */}
                     <div>
-                        <h3 className="text-xs font-display font-bold text-foreground uppercase tracking-widest mb-6">Stay in the Loop</h3>
-                        <p className="text-sm text-muted-foreground mb-6 leading-relaxed">Get the latest tutor picks and learning tips directly to your inbox.</p>
+                        <h3 className="text-xs font-display font-bold text-[#00ed64] uppercase tracking-widest mb-6">Stay in the Loop</h3>
+                        <p className="text-sm text-slate-300 mb-6 leading-relaxed">Get the latest tutor picks and learning tips directly to your inbox.</p>
                         <Link
                             href={ROUTES.REGISTER}
-                            className="inline-flex items-center justify-center text-sm gradient-btn px-6 py-3 rounded-full font-bold text-white shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300 w-full sm:w-auto"
+                            className="inline-flex items-center justify-center text-sm bg-[#00ed64] text-[#001e2b] hover:bg-[#00b545] px-6 py-3 rounded-full font-bold shadow-lg shadow-emerald-500/10 hover:shadow-emerald-500/30 transition-all duration-300 w-full sm:w-auto"
                         >
                             Join for free <span className="ml-2">→</span>
                         </Link>
@@ -93,10 +98,10 @@ export function Footer() {
                 </div>
 
                 {/* Bottom bar */}
-                <div className="mt-16 pt-8 border-t border-border/50 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-medium text-muted-foreground">
+                <div className="mt-16 pt-8 border-t border-emerald-950/80 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-400">
                     <p>© {new Date().getFullYear()} SkillBridge. All rights reserved.</p>
                     <p className="flex items-center gap-1">
-                        Built with Next.js, Tailwind v4 &amp; <span className="text-rose-500 animate-pulse">❤️</span>
+                        Built with Next.js, Tailwind v4 &amp; <span className="text-emerald-400">Leaf Green</span>
                     </p>
                 </div>
             </div>

@@ -10,40 +10,73 @@ import StatsBar from "@/components/sections/StatsBar";
 import HowItWorks from "@/components/sections/HowItWorks";
 import Testimonials from "@/components/sections/Testimonials";
 import CTABanner from "@/components/sections/CTABanner";
+import { ClassroomShowcase, CareerShowcase } from "@/components/sections/ShowcaseSections";
 import { Button } from "@/components/ui/button";
 import { Star, ArrowRight, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import { ROUTES } from "@/constants/routes";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { TutorProfile, Review } from "@/types";
+import { TutorCard } from "@/components/modules/TutorCard";
 import { getCategories } from "@/lib/actions/category.actions";
 import { CategoriesCarousel } from "@/components/categories/CategoriesCarousel";
 import { SectionHeader } from "@/components/ui/section-header";
+import { cn } from "@/lib/utils";
 
 async function getTopTutors(): Promise<TutorProfile[]> {
   try {
-    const res = await fetch(`https://skillbridge-server-nu.vercel.app/api/tutors?limit=3`, {
-      next: { revalidate: 60 }
-    });
-    if (!res.ok) return [];
+    const backendUrl = process.env.BACKEND_URL || "http://localhost:4000";
+    
+    // Use a longer timeout for build time or flaky connections
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+    const res = await fetch(`${backendUrl}/api/tutors?limit=3`, {
+      next: { revalidate: 10 },
+      signal: controller.signal,
+    }).finally(() => clearTimeout(timeoutId));
+    
+    if (!res.ok) {
+      console.warn(`[BUILD] Top tutors fetch failed with status: ${res.status}`);
+      return [];
+    }
+    
+    const contentType = res.headers.get("content-type");
+    if (!contentType || !contentType.includes("application/json")) {
+      console.warn(`[BUILD] Top tutors endpoint returned non-JSON response: ${contentType}`);
+      return [];
+    }
+
     const json = await res.json();
     return json.data || [];
-  } catch (err) {
-    console.error("Failed to fetch top tutors", err);
+  } catch (err: any) {
+    // Silently handle aborts or connection errors during build
+    if (err.name === 'AbortError') {
+      console.warn("[BUILD] Top tutors fetch timed out");
+    } else {
+      console.warn("[BUILD] Failed to fetch top tutors:", err.message);
+    }
     return [];
   }
 }
 
 async function getTutorReviews(tutorId: string): Promise<Review[]> {
   try {
-    const res = await fetch(`https://skillbridge-server-nu.vercel.app/api/reviews/${tutorId}`, {
-      next: { revalidate: 60 }
-    });
+    const backendUrl = process.env.BACKEND_URL || "http://localhost:4000";
+    
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+    const res = await fetch(`${backendUrl}/api/reviews/${tutorId}`, {
+      next: { revalidate: 60 },
+      signal: controller.signal,
+    }).finally(() => clearTimeout(timeoutId));
+
     if (!res.ok) return [];
     const json = await res.json();
     return json.data || [];
-  } catch (err) {
-    console.error(`Failed to fetch reviews for tutor ${tutorId}`, err);
+  } catch (err: any) {
+    console.warn(`[BUILD] Failed to fetch reviews for tutor ${tutorId}:`, err.message);
     return [];
   }
 }
@@ -58,7 +91,7 @@ export default async function Home() {
   if (topTutors.length > 0) {
     const reviewsPromises = topTutors.map((t) => getTutorReviews(t.userId));
     const reviewsArrays = await Promise.all(reviewsPromises);
-    actualReviews = reviewsArrays.flat().slice(0, 3);
+    actualReviews = reviewsArrays.flat().slice(0, 10);
   }
 
   return (
@@ -70,6 +103,10 @@ export default async function Home() {
         <TrustedBy />
         <StatsBar />
         <WhySkillBridge />
+
+        {/* Premium Lifestyle Showcase Sections */}
+        <ClassroomShowcase />
+        <CareerShowcase />
 
         {/* ─────────────────────────── CATEGORIES ────────────────────── */}
         <section className="py-24 bg-background relative overflow-hidden">
@@ -86,7 +123,7 @@ export default async function Home() {
             </div>
 
             <div className="text-center mt-12">
-              <Button variant="outline" asChild className="rounded-full px-8 glass-card hover:bg-white/5 border-white/10 h-12">
+              <Button variant="outline" asChild className="rounded-full px-8 glass-card hover:bg-primary/5 border-border/50 h-12">
                 <Link href={ROUTES.CATEGORIES}>View All Categories</Link>
               </Button>
             </div>
@@ -114,62 +151,7 @@ export default async function Home() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
               {topTutors.map((tutor) => (
-                <div
-                  key={tutor.id}
-                  className="group rounded-2xl glass-card overflow-hidden transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_15px_40px_rgba(45,212,191,0.15)] hover:border-primary/30 flex flex-col h-full"
-                >
-                  {/* Gradient header stripe */}
-                  <div className="h-1.5 w-full bg-gradient-to-r from-primary to-accent" />
-                  
-                  <div className="p-6 flex flex-col flex-1">
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-center gap-4">
-                        <div className="relative">
-                          <Avatar className="h-14 w-14 ring-2 ring-primary/20 shadow-lg group-hover:ring-primary/50 transition-colors">
-                            <AvatarImage src={tutor.user?.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(tutor.user?.name || "Tutor")}&background=0ea5e9&color=fff`} alt={tutor.user?.name || "Tutor"} />
-                            <AvatarFallback className="gradient-btn text-white font-bold font-display">{tutor.user?.name?.[0] || "T"}</AvatarFallback>
-                          </Avatar>
-                          <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-emerald-500 rounded-full border-2 border-card shadow-sm" />
-                        </div>
-                        <div>
-                          <h3 className="font-bold font-display text-lg tracking-tight group-hover:text-primary transition-colors">{tutor.user?.name || "Expert Tutor"}</h3>
-                          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{tutor.categories?.[0]?.name || "Specialist"}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1 bg-amber-500/10 border border-amber-500/20 rounded-full px-2.5 py-1 backdrop-blur-sm">
-                        <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                        <span className="text-xs font-bold text-amber-500">
-                          {tutor.rating?.toFixed(1) || "New"}
-                        </span>
-                      </div>
-                    </div>
-
-                    <p className="text-sm text-foreground/80 line-clamp-3 mb-6 flex-1 leading-relaxed">
-                      {tutor.bio || "Passionate educator ready to share knowledge and help you achieve your learning goals."}
-                    </p>
-
-                    <div className="flex flex-wrap gap-2 mb-6">
-                      {tutor.categories?.slice(0, 3).map((cat) => (
-                        <span
-                          key={cat.id}
-                          className="text-xs bg-primary/10 text-primary border border-primary/20 rounded-full px-3 py-1 font-bold tracking-wide"
-                        >
-                          {cat.name}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="flex items-center justify-between pt-5 border-t border-white/5">
-                      <div>
-                        <span className="text-2xl font-display font-bold text-foreground">${tutor.hourlyRate || 0}</span>
-                        <span className="text-xs font-medium text-muted-foreground ml-1">/ hr</span>
-                      </div>
-                      <Button size="sm" className="rounded-full gradient-btn border-0 shadow-lg shadow-primary/20 hover:shadow-primary/40 px-5 font-semibold transition-all duration-300" asChild>
-                        <Link href={`${ROUTES.TUTORS}/${tutor.userId || tutor.user?.id}`}>Book Session</Link>
-                      </Button>
-                    </div>
-                  </div>
-                </div>
+                <TutorCard key={tutor.id} tutor={tutor} ctaText="Book Session" />
               ))}
               {topTutors.length === 0 && (
                 <div className="col-span-1 md:col-span-3 text-center py-20 text-muted-foreground glass-card rounded-3xl border-dashed">
@@ -186,7 +168,7 @@ export default async function Home() {
 
         <Pricing />
         <HowItWorks />
-        <Testimonials reviews={actualReviews} />
+        {actualReviews.length >= 5 && <Testimonials reviews={actualReviews} />}
         <FAQ />
         <Newsletter />
         <CTABanner />

@@ -43,7 +43,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                             { title: "Secure Payments", desc: "Protected transactions" },
                             { title: "Live Sessions", desc: "Real-time video tutoring" },
                         ].map((item) => (
-                            <div key={item.title} className="bg-white/10 dark:bg-white/5 backdrop-blur-sm border border-white/10 dark:border-white/10 p-4 rounded-xl">
+                            <div key={item.title} className="bg-background/50 backdrop-blur-sm border border-border/50 p-4 rounded-xl">
                                 <h4 className="font-semibold text-sm mb-1 text-foreground dark:text-white">{item.title}</h4>
                                 <p className="text-xs text-muted-foreground dark:text-white/60">{item.desc}</p>
                             </div>

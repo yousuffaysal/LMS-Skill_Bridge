@@ -29,7 +29,7 @@ export default function CheckoutForm({ amount, bookingId, userId }: CheckoutForm
 
     try {
       // 1. Create Payment Intent on the backend
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/payment/create-payment-intent`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/payment/create-payment-intent`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -62,7 +62,7 @@ export default function CheckoutForm({ amount, bookingId, userId }: CheckoutForm
 
       if (paymentResult.paymentIntent.status === "succeeded") {
         // 3. Save payment info in the database
-        const saveRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/payment/save`, {
+        const saveRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/payment/save`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

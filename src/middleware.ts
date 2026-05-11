@@ -31,23 +31,34 @@ export async function middleware(request: NextRequest) {
   let userRole: string | undefined;
 
   try {
-    const apiUrl = `${process.env.BACKEND_URL || "https://skillbridge-server-nu.vercel.app"}/api`;
+    const apiUrl = `${process.env.BACKEND_URL || "http://localhost:4000"}/api`;
     const baseUrl = apiUrl.endsWith("/api") ? `${apiUrl}/auth` : apiUrl.replace("/api/v1", "/api/auth");
+
+    // Add a 5-second timeout to prevent the whole site from hanging
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
 
     const response = await fetch(`${baseUrl}/get-session`, {
       headers: {
         cookie: request.headers.get("cookie") || "",
       },
       cache: "no-store",
+      signal: controller.signal,
     });
+
+    clearTimeout(timeoutId);
 
     if (response.ok) {
       const data = await response.json();
       isAuthenticated = !!data?.user;
       userRole = data?.user?.role;
     }
-  } catch (err) {
-    console.error("[Middleware] Session fetch failed:", err);
+  } catch (err: any) {
+    if (err.name === 'AbortError') {
+      console.error("[Middleware] Session fetch timed out");
+    } else {
+      console.error("[Middleware] Session fetch failed:", err);
+    }
   }
 
   console.log(`[Middleware] ${pathname} → Auth: ${isAuthenticated}, Role: ${userRole}`);

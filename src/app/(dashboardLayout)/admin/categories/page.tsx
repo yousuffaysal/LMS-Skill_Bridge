@@ -112,8 +112,10 @@ export default function AdminCategoriesPage() {
                 <CardHeader className="flex flex-row justify-between items-center">
                     <CardTitle>All Categories ({availableCategories.length})</CardTitle>
                     <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-                        <DialogTrigger render={<Button size="sm" />}>
-                            <Plus className="mr-2 h-4 w-4" /> Add Category
+                        <DialogTrigger>
+                            <div className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-8 rounded-md px-3 text-xs cursor-pointer">
+                                <Plus className="mr-2 h-4 w-4" /> Add Category
+                            </div>
                         </DialogTrigger>
                         <DialogContent className="sm:max-w-[440px] p-0 overflow-hidden rounded-2xl border-0 shadow-2xl">
                             <div className="flex flex-col items-center px-8 pt-8 pb-6 gap-5">

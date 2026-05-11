@@ -13,8 +13,8 @@ export const adminService = {
         return response.data;
     },
 
-    updateUserRole: async (userId: string, role: string): Promise<User> => {
-        const response = await api.patch<User>(`/admin/users/${userId}`, { role });
+    updateUserRole: async (userId: string, role: string, extraData?: any): Promise<User> => {
+        const response = await api.patch<User>(`/admin/users/${userId}`, { role, ...extraData });
         return response.data;
     },
 
@@ -41,6 +41,22 @@ export const adminService = {
 
     deleteCategory: async (id: string): Promise<any> => {
         const response = await api.delete<any>(`/categories/${id}`);
+        return response.data;
+    },
+
+    // Tutor Management
+    createTutor: async (data: any): Promise<any> => {
+        const response = await api.post<any>("/admin/tutors", data);
+        return response.data;
+    },
+
+    updateTutor: async (id: string, data: any): Promise<any> => {
+        const response = await api.put<any>(`/admin/tutors/${id}`, data);
+        return response.data;
+    },
+
+    deleteTutor: async (id: string): Promise<any> => {
+        const response = await api.delete<any>(`/admin/users/${id}`); // Tutors are users, so we can use deleteUser endpoint
         return response.data;
     }
 };

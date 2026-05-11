@@ -4,9 +4,15 @@ export const ROUTES = {
     REGISTER: "/register",
     TUTORS: "/tutors",
     CATEGORIES: "/categories",
+    ABOUT: "/about",
+    CONTACT: "/contact",
+    BLOG: "/blog",
+    PRIVACY: "/privacy",
     STUDENT_DASHBOARD: "/dashboard",
     TUTOR_DASHBOARD: "/tutor/dashboard",
     ADMIN_DASHBOARD: "/admin",
+    ADMIN_ANALYTICS: "/admin/analytics",
+    ADMIN_TUTORS: "/admin/tutors",
 } as const;
 
 export const PUBLIC_ROUTES = [
@@ -15,6 +21,10 @@ export const PUBLIC_ROUTES = [
     ROUTES.REGISTER,
     ROUTES.TUTORS,
     ROUTES.CATEGORIES,
+    ROUTES.BLOG,
+    ROUTES.ABOUT,
+    ROUTES.CONTACT,
+    ROUTES.PRIVACY,
 ];
 
 export const STUDENT_ROUTES = ["/dashboard"];

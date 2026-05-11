@@ -6,6 +6,9 @@ export interface TutorFilters {
     category?: string;
     minRate?: number;
     maxRate?: number;
+    rating?: number;
+    sortBy?: string;
+    sortOrder?: string;
     page?: number;
     limit?: number;
 }
@@ -19,6 +22,9 @@ export const tutorService = {
             if (filters.category) params.append("category", filters.category);
             if (filters.minRate) params.append("minRate", filters.minRate.toString());
             if (filters.maxRate) params.append("maxRate", filters.maxRate.toString());
+            if (filters.rating) params.append("rating", filters.rating.toString());
+            if (filters.sortBy) params.append("sortBy", filters.sortBy);
+            if (filters.sortOrder) params.append("sortOrder", filters.sortOrder);
             if (filters.page) params.append("page", filters.page.toString());
             if (filters.limit) params.append("limit", filters.limit.toString());
         }
