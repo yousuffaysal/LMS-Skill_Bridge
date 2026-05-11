@@ -11,7 +11,9 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -64,12 +66,14 @@
   /* Teal primary */
   --primary: oklch(0.55 0.18 196);
   --primary-foreground: oklch(1 0 0);
+  --primary-glow: oklch(0.55 0.18 196 / 0.5);
 
   /* Purple accent */
   --secondary: oklch(0.95 0.03 280);
   --secondary-foreground: oklch(0.4 0.15 280);
   --accent: oklch(0.6 0.22 295);
   --accent-foreground: oklch(1 0 0);
+  --accent-glow: oklch(0.6 0.22 295 / 0.5);
 
   --muted: oklch(0.96 0.01 220);
   --muted-foreground: oklch(0.5 0.02 260);
@@ -84,7 +88,7 @@
   --chart-4: oklch(0.7 0.18 50);
   --chart-5: oklch(0.6 0.2 30);
 
-  --radius: 0.75rem;
+  --radius: 1rem;
 
   --sidebar: oklch(0.98 0.005 220);
   --sidebar-foreground: oklch(0.13 0.01 260);
@@ -100,44 +104,47 @@
    Dark Mode — Deep navy + teal/purple glow
 —————————————————————————————————————— */
 .dark {
-  --background: oklch(0.1 0.015 260);
+  /* Deep Space Black #0a0a1a */
+  --background: oklch(0.15 0.02 265);
   --foreground: oklch(0.96 0.005 220);
-  --card: oklch(0.14 0.015 260);
+  --card: oklch(0.2 0.025 265);
   --card-foreground: oklch(0.96 0.005 220);
-  --popover: oklch(0.14 0.015 260);
+  --popover: oklch(0.2 0.025 265);
   --popover-foreground: oklch(0.96 0.005 220);
 
-  /* Teal primary (brighter in dark) */
-  --primary: oklch(0.65 0.18 196);
+  /* Electric Blue / Teal primary (brighter in dark) */
+  --primary: oklch(0.7 0.2 196);
   --primary-foreground: oklch(0.08 0.01 260);
+  --primary-glow: oklch(0.7 0.2 196 / 0.6);
 
-  /* Purple accent */
-  --secondary: oklch(0.2 0.025 260);
+  /* Cosmic Purple accent */
+  --secondary: oklch(0.25 0.03 265);
   --secondary-foreground: oklch(0.9 0.01 220);
-  --accent: oklch(0.65 0.22 295);
+  --accent: oklch(0.7 0.25 295);
   --accent-foreground: oklch(0.08 0.01 260);
+  --accent-glow: oklch(0.7 0.25 295 / 0.6);
 
-  --muted: oklch(0.18 0.015 260);
-  --muted-foreground: oklch(0.6 0.015 260);
+  --muted: oklch(0.25 0.02 265);
+  --muted-foreground: oklch(0.7 0.015 260);
   --destructive: oklch(0.65 0.2 22);
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 10%);
-  --ring: oklch(0.65 0.18 196);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.7 0.2 196);
 
-  --chart-1: oklch(0.65 0.18 196);
-  --chart-2: oklch(0.65 0.22 295);
+  --chart-1: oklch(0.7 0.2 196);
+  --chart-2: oklch(0.7 0.25 295);
   --chart-3: oklch(0.75 0.15 155);
   --chart-4: oklch(0.75 0.18 50);
   --chart-5: oklch(0.65 0.2 30);
 
-  --sidebar: oklch(0.12 0.015 260);
+  --sidebar: oklch(0.18 0.02 265);
   --sidebar-foreground: oklch(0.96 0.005 220);
-  --sidebar-primary: oklch(0.65 0.18 196);
+  --sidebar-primary: oklch(0.7 0.2 196);
   --sidebar-primary-foreground: oklch(0.08 0.01 260);
-  --sidebar-accent: oklch(0.18 0.02 260);
-  --sidebar-accent-foreground: oklch(0.75 0.1 196);
-  --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.65 0.18 196);
+  --sidebar-accent: oklch(0.25 0.03 265);
+  --sidebar-accent-foreground: oklch(0.75 0.15 196);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.7 0.2 196);
 }
 
 /* ——————————————————————————————————————
@@ -148,12 +155,34 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-body;
   }
   html {
-    @apply font-sans;
+    @apply font-body;
     scroll-behavior: smooth;
   }
+  h1, h2, h3, h4, h5, h6, .font-display {
+    @apply font-display tracking-tight;
+  }
+  .font-mono {
+    @apply font-mono;
+  }
+}
+
+/* ——————————————————————————————————————
+   Animations
+—————————————————————————————————————— */
+@keyframes orb-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -50px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.9); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes neon-ping {
+  0% { box-shadow: 0 0 0 0 var(--primary-glow); }
+  70% { box-shadow: 0 0 0 10px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
 }
 
 /* ——————————————————————————————————————
@@ -162,27 +191,33 @@
 @layer utilities {
   /* Teal → Purple gradient text */
   .gradient-text {
-    background: linear-gradient(135deg, oklch(0.55 0.18 196) 0%, oklch(0.6 0.22 295) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .dark .gradient-text {
-    background: linear-gradient(135deg, oklch(0.7 0.18 196) 0%, oklch(0.7 0.22 295) 100%);
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
+  .neon-text-teal {
+    color: var(--primary);
+    text-shadow: 0 0 10px var(--primary-glow);
+  }
+
+  .neon-text-purple {
+    color: var(--accent);
+    text-shadow: 0 0 10px var(--accent-glow);
+  }
+
   /* Teal → Purple gradient button background */
   .gradient-btn {
-    background: linear-gradient(135deg, oklch(0.55 0.18 196) 0%, oklch(0.58 0.22 295) 100%);
-    color: white;
-    transition: opacity 0.2s, transform 0.2s;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    color: oklch(1 1 1); /* White */
+    transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 14px var(--primary-glow);
   }
   .gradient-btn:hover {
     opacity: 0.9;
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--primary-glow);
   }
 
   /* Hero section gradient background — adapts to light/dark */
@@ -201,43 +236,81 @@
 
   /* Glassmorphic card */
   .glass-card {
-    background: rgba(255, 255, 255, 0.07);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
   }
   .dark .glass-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+  }
+  .glass-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  }
+  .dark .glass-card:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), 0 0 15px var(--primary-glow);
+    border-color: rgba(255, 255, 255, 0.1);
   }
 
   /* Soft glowing teal orb */
   .orb-teal {
-    background: radial-gradient(circle, oklch(0.65 0.22 196 / 0.35) 0%, transparent 70%);
+    background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
     filter: blur(40px);
     pointer-events: none;
+    animation: orb-drift 10s ease-in-out infinite alternate;
   }
   .orb-purple {
-    background: radial-gradient(circle, oklch(0.65 0.22 295 / 0.3) 0%, transparent 70%);
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
     filter: blur(40px);
     pointer-events: none;
+    animation: orb-drift 12s ease-in-out infinite alternate-reverse;
   }
 
   /* Gradient border card */
   .gradient-card-border {
     position: relative;
+    border-radius: 16px;
   }
   .gradient-card-border::before {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(135deg, oklch(0.65 0.18 196 / 0.5), oklch(0.65 0.22 295 / 0.5));
+    padding: 2px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     pointer-events: none;
+  }
+
+  /* Badges */
+  .badge-teal {
+    @apply bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400 border-teal-200 dark:border-teal-800/50 shadow-[0_0_10px_rgba(45,212,191,0.2)] dark:shadow-[0_0_10px_rgba(45,212,191,0.1)];
+  }
+  .badge-purple {
+    @apply bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400 border-purple-200 dark:border-purple-800/50 shadow-[0_0_10px_rgba(168,85,247,0.2)] dark:shadow-[0_0_10px_rgba(168,85,247,0.1)];
+  }
+  .badge-green {
+    @apply bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/50 shadow-[0_0_10px_rgba(16,185,129,0.2)] dark:shadow-[0_0_10px_rgba(16,185,129,0.1)];
+  }
+  .badge-yellow {
+    @apply bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800/50 shadow-[0_0_10px_rgba(245,158,11,0.2)] dark:shadow-[0_0_10px_rgba(245,158,11,0.1)];
+  }
+  .badge-red {
+    @apply bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400 border-rose-200 dark:border-rose-800/50 shadow-[0_0_10px_rgba(244,63,94,0.2)] dark:shadow-[0_0_10px_rgba(244,63,94,0.1)];
+  }
+
+  /* Skeleton Neon */
+  .skeleton-neon {
+    @apply animate-pulse bg-muted dark:bg-white/5;
+    box-shadow: inset 0 0 10px rgba(255,255,255,0.05);
   }
 
   /* ——————————————————————————————————————
@@ -251,8 +324,8 @@
     border-radius: 14px !important;
     box-shadow: 0 8px 32px oklch(0 0 0 / 10%), 0 2px 8px oklch(0 0 0 / 6%) !important;
     padding: 14px 16px !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -261,9 +334,9 @@
 
   /* Success — teal → purple gradient */
   .sb-toast--success {
-    background: linear-gradient(135deg, oklch(0.55 0.18 196) 0%, oklch(0.58 0.22 295) 100%) !important;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%) !important;
     border: none !important;
-    box-shadow: 0 8px 32px oklch(0.55 0.18 196 / 30%), 0 2px 8px oklch(0.58 0.22 295 / 20%) !important;
+    box-shadow: 0 8px 32px var(--primary-glow), 0 2px 8px var(--accent-glow) !important;
     color: white !important;
   }
   .sb-toast--success .sb-toast__title {

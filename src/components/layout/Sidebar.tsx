@@ -17,6 +17,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/lib/auth-client";
+import { motion } from "framer-motion";
 
 export function Sidebar() {
     const { user, refetch } = useAuth();
@@ -71,71 +72,93 @@ export function Sidebar() {
         TUTOR: "Tutor",
         ADMIN: "Admin",
     };
+    
     const roleBg: Record<string, string> = {
-        STUDENT: "bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400",
-        TUTOR: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
-        ADMIN: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
+        STUDENT: "badge-teal",
+        TUTOR: "badge-purple",
+        ADMIN: "bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-400 border border-amber-500/30",
     };
 
     return (
-        <div className="flex h-full flex-col border-r border-border/50 bg-sidebar">
+        <div className="flex h-full flex-col border-r border-border/50 bg-sidebar relative overflow-hidden">
+            {/* Background glow effects */}
+            <div className="absolute top-0 left-0 w-full h-64 bg-primary/5 blur-[100px] pointer-events-none" />
+            <div className="absolute bottom-0 right-0 w-64 h-64 bg-accent/5 blur-[100px] pointer-events-none" />
+            
             {/* Brand */}
-            <div className="p-5 pb-4 border-b border-border/50">
-                <Link href={ROUTES.HOME} className="flex items-center space-x-2 group">
-                    <div className="flex items-center justify-center w-8 h-8 rounded-lg gradient-btn shadow-sm">
+            <div className="p-6 pb-4 border-b border-border/50 relative z-10">
+                <Link href={ROUTES.HOME} className="flex items-center space-x-2.5 group">
+                    <div className="relative flex items-center justify-center w-9 h-9 rounded-xl gradient-btn shadow-lg">
                         <Zap className="h-4 w-4 text-white" />
+                        <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-white rounded-full animate-[neon-ping_2s_infinite]" />
                     </div>
-                    <span className="font-bold text-lg tracking-tight">
+                    <span className="font-display font-bold text-xl tracking-tight">
                         Skill<span className="gradient-text">Bridge</span>
                     </span>
                 </Link>
-                {user && (
-                    <div className="mt-3 flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full gradient-btn flex items-center justify-center text-white text-xs font-bold shrink-0">
-                            {user.name?.charAt(0) || "U"}
-                        </div>
-                        <div className="min-w-0">
-                            <p className="text-xs font-semibold truncate">{user.name}</p>
-                            <span className={cn("text-[10px] font-medium px-1.5 py-0.5 rounded-full", roleBg[user.role ?? ""] ?? roleBg.STUDENT)}>
-                                {roleLabel[user.role ?? ""] ?? user.role}
-                            </span>
-                        </div>
-                    </div>
-                )}
             </div>
 
             {/* Nav items */}
-            <div className="flex-1 overflow-auto py-4">
-                <nav className="grid gap-1 px-3 text-sm font-medium">
+            <div className="flex-1 overflow-auto py-6 px-4 relative z-10 scrollbar-hide">
+                <nav className="grid gap-2 text-sm font-medium">
                     {navItems.map((item, index) => {
                         const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
                         return (
-                            <Link
+                            <motion.div
                                 key={index}
-                                href={item.href}
-                                className={cn(
-                                    "flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-150",
-                                    isActive
-                                        ? "gradient-btn text-white shadow-sm"
-                                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                                )}
+                                initial={{ opacity: 0, x: -20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: index * 0.05 }}
                             >
-                                <item.icon className="h-4 w-4 shrink-0" />
-                                {item.title}
-                            </Link>
+                                <Link
+                                    href={item.href}
+                                    className={cn(
+                                        "flex items-center gap-3 rounded-xl px-4 py-3 transition-all duration-300 relative group",
+                                        isActive
+                                            ? "bg-primary/10 text-primary"
+                                            : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                                    )}
+                                >
+                                    {isActive && (
+                                        <motion.div 
+                                            layoutId="sidebar-active-indicator"
+                                            className="absolute left-0 top-2 bottom-2 w-1 bg-primary rounded-r-full shadow-[0_0_10px_var(--primary-glow)]" 
+                                            initial={false}
+                                            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                                        />
+                                    )}
+                                    <item.icon className={cn("h-5 w-5 shrink-0 transition-transform duration-300", isActive ? "scale-110" : "group-hover:scale-110")} />
+                                    {item.title}
+                                </Link>
+                            </motion.div>
                         );
                     })}
                 </nav>
             </div>
 
-            {/* Sign out */}
-            <div className="p-3 mt-auto border-t border-border/50">
+            {/* User Profile & Sign out */}
+            <div className="p-4 mt-auto border-t border-border/50 relative z-10 bg-sidebar/50 backdrop-blur-md">
+                {user && (
+                    <div className="flex items-center gap-3 mb-4 p-3 rounded-xl glass-card">
+                        <div className="w-10 h-10 rounded-xl gradient-btn flex items-center justify-center text-white text-sm font-display font-bold shrink-0 shadow-lg relative">
+                            {user.name?.charAt(0) || "U"}
+                            <div className="absolute inset-0 rounded-xl ring-2 ring-primary/20 ring-offset-2 ring-offset-background" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <p className="text-sm font-bold font-display truncate text-foreground">{user.name}</p>
+                            <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded uppercase mt-0.5 inline-block tracking-wider", roleBg[user.role ?? ""] ?? roleBg.STUDENT)}>
+                                {roleLabel[user.role ?? ""] ?? user.role}
+                            </span>
+                        </div>
+                    </div>
+                )}
+                
                 <button
                     onClick={handleSignOut}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/10 transition-all"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-destructive bg-destructive/10 hover:bg-destructive hover:text-white transition-all duration-300"
                 >
                     <LogOut className="h-4 w-4" />
-                    Log out
+                    Log Out
                 </button>
             </div>
         </div>

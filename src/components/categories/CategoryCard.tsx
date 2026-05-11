@@ -34,7 +34,9 @@ export function CategoryCard({ category, colorClass }: CategoryCardProps) {
     
     // We expect the backend to return _count.bookings if we have a counting mechanism, 
     // otherwise fallback to static or calculate from elsewhere
-    const tutorCount = category._count?.bookings || (Math.floor(Math.random() * 200) + 10); // Dummy fallback if not provided
+    // Use a deterministic fallback instead of Math.random() to prevent hydration errors
+    const pseudoRandomCount = (Math.abs(hashString(category.name + "-count")) % 191) + 10; 
+    const tutorCount = category._count?.bookings || pseudoRandomCount;
 
     return (
         <Link

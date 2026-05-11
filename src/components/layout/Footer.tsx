@@ -4,20 +4,25 @@ import { ROUTES } from "@/constants/routes";
 
 export function Footer() {
     return (
-        <footer className="bg-gray-950 dark:bg-gray-950 text-gray-400 border-t border-white/5">
-            <div className="container mx-auto px-4 py-12 md:py-16">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
+        <footer className="bg-background relative overflow-hidden border-t border-border/50">
+            {/* Background glows */}
+            <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/5 blur-[150px] pointer-events-none" />
+            <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-accent/5 blur-[150px] pointer-events-none" />
+            
+            <div className="container mx-auto px-4 py-16 md:py-20 relative z-10">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-12 lg:gap-8">
                     {/* Brand */}
-                    <div className="space-y-4 md:col-span-1">
-                        <Link href={ROUTES.HOME} className="flex items-center space-x-2">
-                            <div className="flex items-center justify-center w-8 h-8 rounded-lg gradient-btn shadow-sm">
-                                <Zap className="h-4 w-4 text-white" />
+                    <div className="space-y-6 md:col-span-1">
+                        <Link href={ROUTES.HOME} className="flex items-center space-x-3 group">
+                            <div className="relative flex items-center justify-center w-10 h-10 rounded-xl gradient-btn shadow-[0_0_15px_rgba(45,212,191,0.3)]">
+                                <Zap className="h-5 w-5 text-white group-hover:animate-pulse" />
+                                <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-white rounded-full animate-[neon-ping_2s_infinite]" />
                             </div>
-                            <span className="font-bold text-xl tracking-tight text-white">
+                            <span className="font-display font-bold text-2xl tracking-tight">
                                 Skill<span className="gradient-text">Bridge</span>
                             </span>
                         </Link>
-                        <p className="text-sm leading-relaxed">
+                        <p className="text-muted-foreground text-sm leading-relaxed max-w-xs">
                             Connect with world-class tutors and learn anything, anytime, anywhere. Your journey to mastery starts here.
                         </p>
                         {/* Social icons */}
@@ -30,7 +35,7 @@ export function Footer() {
                                 <a
                                     key={label}
                                     href={href}
-                                    className="text-gray-500 hover:text-primary transition-colors"
+                                    className="w-10 h-10 rounded-full glass-card flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/50 hover:shadow-[0_0_15px_rgba(45,212,191,0.2)] transition-all duration-300"
                                     aria-label={label}
                                 >
                                     <Icon className="h-4 w-4" />
@@ -41,8 +46,8 @@ export function Footer() {
 
                     {/* Platform */}
                     <div>
-                        <h3 className="text-xs font-semibold text-gray-300 uppercase tracking-widest mb-4">Platform</h3>
-                        <ul className="space-y-3">
+                        <h3 className="text-xs font-display font-bold text-foreground uppercase tracking-widest mb-6">Platform</h3>
+                        <ul className="space-y-4">
                             {[
                                 { href: ROUTES.TUTORS, label: "Find Tutors" },
                                 { href: ROUTES.REGISTER, label: "Become a Tutor" },
@@ -50,7 +55,8 @@ export function Footer() {
                                 { href: "#", label: "Pricing" },
                             ].map((l) => (
                                 <li key={l.label}>
-                                    <Link href={l.href} className="text-sm hover:text-primary transition-colors">
+                                    <Link href={l.href} className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
+                                        <span className="w-1 h-1 rounded-full bg-primary/50 opacity-0 group-hover:opacity-100 transition-opacity" />
                                         {l.label}
                                     </Link>
                                 </li>
@@ -60,11 +66,12 @@ export function Footer() {
 
                     {/* Support */}
                     <div>
-                        <h3 className="text-xs font-semibold text-gray-300 uppercase tracking-widest mb-4">Support</h3>
-                        <ul className="space-y-3">
+                        <h3 className="text-xs font-display font-bold text-foreground uppercase tracking-widest mb-6">Support</h3>
+                        <ul className="space-y-4">
                             {["Help Center", "Terms of Service", "Privacy Policy", "Contact Us"].map((l) => (
                                 <li key={l}>
-                                    <Link href="#" className="text-sm hover:text-primary transition-colors">
+                                    <Link href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 group">
+                                        <span className="w-1 h-1 rounded-full bg-primary/50 opacity-0 group-hover:opacity-100 transition-opacity" />
                                         {l}
                                     </Link>
                                 </li>
@@ -74,21 +81,23 @@ export function Footer() {
 
                     {/* Newsletter teaser */}
                     <div>
-                        <h3 className="text-xs font-semibold text-gray-300 uppercase tracking-widest mb-4">Stay in the Loop</h3>
-                        <p className="text-sm mb-4">Get the latest tutor picks and learning tips.</p>
+                        <h3 className="text-xs font-display font-bold text-foreground uppercase tracking-widest mb-6">Stay in the Loop</h3>
+                        <p className="text-sm text-muted-foreground mb-6 leading-relaxed">Get the latest tutor picks and learning tips directly to your inbox.</p>
                         <Link
                             href={ROUTES.REGISTER}
-                            className="inline-block text-sm gradient-btn px-4 py-2 rounded-full font-semibold text-white shadow-md"
+                            className="inline-flex items-center justify-center text-sm gradient-btn px-6 py-3 rounded-full font-bold text-white shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300 w-full sm:w-auto"
                         >
-                            Join for free →
+                            Join for free <span className="ml-2">→</span>
                         </Link>
                     </div>
                 </div>
 
                 {/* Bottom bar */}
-                <div className="mt-12 pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-2 text-xs text-gray-600">
+                <div className="mt-16 pt-8 border-t border-border/50 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-medium text-muted-foreground">
                     <p>© {new Date().getFullYear()} SkillBridge. All rights reserved.</p>
-                    <p>Built with Next.js, Tailwind CSS &amp; ❤️</p>
+                    <p className="flex items-center gap-1">
+                        Built with Next.js, Tailwind v4 &amp; <span className="text-rose-500 animate-pulse">❤️</span>
+                    </p>
                 </div>
             </div>
         </footer>
